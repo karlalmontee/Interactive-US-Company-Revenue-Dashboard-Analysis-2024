@@ -37,10 +37,10 @@ SVG_ICONS = {
 
 def create_kpi_card(title, value, icon_name):
     icon_display = {
-        'building': '▉',
-        'dollar': '$',
-        'trending': '↗',
-        'users': '👤'
+        'building': '',
+        'dollar': '',
+        'trending': '',
+        'users': ''
     }
     
     return dbc.Card(
@@ -118,6 +118,25 @@ app.index_string = '''
             .table-striped tbody tr:nth-of-type(odd) {
                 background-color: #16213e !important;
             }
+            .chart-scroll-container {
+                height: 100%;
+                overflow-y: auto;
+                overflow-x: hidden;
+            }
+            .chart-scroll-container::-webkit-scrollbar {
+                width: 8px;
+            }
+            .chart-scroll-container::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 4px;
+            }
+            .chart-scroll-container::-webkit-scrollbar-thumb {
+                background: rgba(255, 255, 255, 0.3);
+                border-radius: 4px;
+            }
+            .chart-scroll-container::-webkit-scrollbar-thumb:hover {
+                background: rgba(255, 255, 255, 0.5);
+            }
         </style>
     </head>
     <body>
@@ -148,11 +167,12 @@ app.layout = dbc.Container([
                 dbc.CardBody([
                     dbc.Row([
                         dbc.Col([
-                            html.Label("Select Industry", className='text-white mb-2'),
+                            html.Label("Select Industries", className='text-white mb-2'),
                             dcc.Dropdown(
                                 id='industry-filter',
                                 options=[{'label': i, 'value': i} for i in industries],
-                                value='All',
+                                value=['All'],
+                                multi=True,
                                 clearable=False,
                                 style={
                                     'backgroundColor': '#2d3436',
@@ -168,7 +188,7 @@ app.layout = dbc.Container([
                                 min=5,
                                 max=50,
                                 step=5,
-                                value=20,
+                                value=15,
                                 marks={i: {'label': str(i), 'style': {'color': 'white'}} 
                                        for i in range(5, 55, 10)},
                             )
@@ -203,7 +223,9 @@ app.layout = dbc.Container([
             dbc.Card([
                 dbc.CardBody([
                     html.H5("Top Companies by Revenue", className='text-white mb-3', style={'fontWeight': '600'}),
-                    dcc.Graph(id='revenue-bar-chart')
+                    html.Div([
+                        dcc.Graph(id='revenue-bar-chart', config={'displayModeBar': False})
+                    ], className='chart-scroll-container', style={'height': '400px'})
                 ])
             ], style={'backgroundColor': COLORS['card'], 'border': 'none', 'borderRadius': '15px'})
         ], md=6),
@@ -293,12 +315,18 @@ app.layout = dbc.Container([
      Input('top-n-slider', 'value'),
      Input('growth-filter', 'value')]
 )
-def update_dashboard(industry, top_n, growth_range):
+def update_dashboard(industries_selected, top_n, growth_range):
     filtered_df = df.copy()
     
-    if industry != 'All':
-        filtered_df = filtered_df[filtered_df['Industry'] == industry]
+    # Handle None or empty list
+    if not industries_selected:
+        industries_selected = ['All']
     
+    # Filter by industry if not 'All'
+    if 'All' not in industries_selected:
+        filtered_df = filtered_df[filtered_df['Industry'].isin(industries_selected)]
+    
+    # Filter by growth range
     filtered_df = filtered_df[
         (filtered_df['Revenue growth'] >= growth_range[0]/100) & 
         (filtered_df['Revenue growth'] <= growth_range[1]/100)
@@ -315,7 +343,7 @@ def update_dashboard(industry, top_n, growth_range):
     chart_bg = 'rgba(0,0,0,0)'
     
     revenue_fig = px.bar(
-        top_df.sort_values('Revenue (USD millions)', ascending=True).tail(15),
+        top_df.sort_values('Revenue (USD millions)', ascending=True),
         x='Revenue (USD millions)',
         y='Name',
         orientation='h',
@@ -324,6 +352,13 @@ def update_dashboard(industry, top_n, growth_range):
         text='Revenue (USD millions)'
     )
     revenue_fig.update_traces(texttemplate='$%{text:,.0f}M', textposition='outside')
+    
+    # Dynamic height: fit exactly when <= 15, expand when > 15 for scrolling
+    if len(top_df) <= 15:
+        chart_height = 400
+    else:
+        chart_height = len(top_df) * 30
+    
     revenue_fig.update_layout(
         template=chart_template,
         paper_bgcolor=chart_bg,
@@ -332,8 +367,12 @@ def update_dashboard(industry, top_n, growth_range):
         coloraxis_showscale=False,
         yaxis_title='',
         xaxis_title='Revenue (USD Millions)',
-        height=400,
-        margin=dict(l=180, r=120, t=10, b=40)
+        height=chart_height,
+        margin=dict(l=180, r=120, t=10, b=40),
+        yaxis=dict(
+            type='category'
+        ),
+        dragmode=False
     )
     
     industry_revenue = filtered_df.groupby('Industry')['Revenue (USD millions)'].sum().reset_index()
@@ -388,7 +427,7 @@ def update_dashboard(industry, top_n, growth_range):
         'Name': 'count'
     }).reset_index()
     industry_summary.columns = ['Industry', 'Total Revenue', 'Total Employees', 'Company Count']
-    industry_summary = industry_summary.nlargest(8, 'Total Revenue')
+    industry_summary = industry_summary.nlargest(min(top_n, len(industry_summary)), 'Total Revenue')
     
     grouped_bar_fig = go.Figure()
     grouped_bar_fig.add_trace(go.Bar(
@@ -421,11 +460,14 @@ def update_dashboard(industry, top_n, growth_range):
         yaxis2=dict(title='Number of Companies', side='right', overlaying='y'),
         barmode='group',
         legend=dict(orientation='h', yanchor='bottom', y=1.02, xanchor='right', x=1),
-        xaxis={'tickangle': -45},
+        xaxis=dict(
+            tickangle=-45,
+            type='category'
+        ),
         margin=dict(l=60, r=60, t=80, b=100)
     )
     
-    employee_top = top_df.nlargest(15, 'Employees').sort_values('Employees', ascending=False)
+    employee_top = top_df.nlargest(min(top_n, len(top_df)), 'Employees').sort_values('Employees', ascending=False)
     
     lollipop_fig = go.Figure()
     
@@ -465,7 +507,11 @@ def update_dashboard(industry, top_n, growth_range):
         height=400,
         margin=dict(l=60, r=20, t=40, b=120),
         yaxis=dict(showgrid=True, gridcolor='#2d3436'),
-        xaxis=dict(showgrid=False, tickangle=-45)
+        xaxis=dict(
+            showgrid=False,
+            tickangle=-45,
+            type='category'
+        )
     )
     
     industry_revenue_donut = filtered_df.groupby('Industry')['Revenue (USD millions)'].sum().reset_index()
