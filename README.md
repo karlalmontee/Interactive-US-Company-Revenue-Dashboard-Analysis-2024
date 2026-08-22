@@ -1,118 +1,157 @@
-# 🏢 ETL Pipeline: Largest US Companies by Revenue
+# Interactive US Company Revenue Dashboard Analysis
 
-## 📖 Project Story
-
-This project demonstrates a complete **ETL (Extract, Transform, Load)** pipeline that scrapes data about the largest US companies by revenue from Wikipedia, transforms it for analysis, and presents it through an interactive dashboard.
-
-### The Journey
-
-1. **Extract**: We scrape real-time data from Wikipedia's "List of largest companies in the United States by revenue" page using Python's `requests` and `pandas` libraries.
-
-2. **Transform**: The raw data undergoes cleaning and transformation in a Jupyter notebook, including:
-   - Data type conversions (Revenue growth from string percentage to float)
-   - Data validation and quality checks
-   - Missing value analysis
-
-3. **Load**: The cleaned data powers an interactive Plotly Dash dashboard featuring:
-   - Key Performance Indicators (KPIs)
-   - Revenue analysis by company and industry
-   - Growth metrics visualization
-   - Employee distribution insights
-   - Geographic headquarters analysis
+> A full **ETL (Extract, Transform, Load)** pipeline that scrapes the largest US companies by revenue from Wikipedia, cleans and transforms the data, and presents it through a rich, interactive Plotly Dash dashboard.
 
 ---
 
-## 🗂️ Project Structure
+## Highlights
+
+| Feature | Description |
+|---------|-------------|
+| **Live Data Extraction** | Scrapes real-time data from [Wikipedia](https://en.wikipedia.org/wiki/List_of_largest_companies_in_the_United_States_by_revenue) |
+| **Data Transformation** | Jupyter-based cleaning, type conversion, and validation |
+| **Interactive Dashboard** | Dark-themed Plotly Dash app with filters, KPIs, and 6+ chart types |
+| **Top 100 Companies** | Covers the largest US companies ranked by annual revenue |
+
+---
+
+## Dashboard Preview
+
+The dashboard runs locally at [`http://127.0.0.1:8050`](http://127.0.0.1:8050) and features:
+
+- **KPI Cards** -- Total companies, total revenue, average growth, total employees
+- **Revenue Bar Chart** -- Top N companies by revenue (scrollable)
+- **Industry Treemap** -- Revenue distribution across industries
+- **Bubble Chart** -- Revenue vs. growth analysis (sized by employee count)
+- **Grouped Bar Chart** -- Top industries by revenue and company count
+- **Donut Chart** -- Industry revenue share breakdown
+- **Lollipop Chart** -- Top companies by employee count
+- **Data Table** -- Sortable, filterable company data
+
+---
+
+## Project Structure
 
 ```
-ETL for Portfolio/
-├── data/                              # CSV data files
-│   ├── largest_us_companies.csv       # Raw extracted data
-│   └── largest_us_companies_cleaned.csv  # Transformed data
-├── scripts/
-│   └── extract.py                     # Data extraction script
-├── transform.ipynb                    # Data transformation notebook
-├── load_dashboard.py                  # Interactive dashboard
-└── README.md                          # Project documentation
+Interactive US Company Revenue Dashboard Analysis/
+|
+|-- data/
+|   |-- largest_us_companies.csv            # Raw extracted data
+|   |-- largest_us_companies_cleaned.csv    # Cleaned and transformed data
+|
+|-- scripts/
+|   |-- extract.py                          # Step 1 - Web scraping script
+|
+|-- transform.ipynb                         # Step 2 - Data cleaning notebook
+|-- load_dashboard.py                       # Step 3 - Dash dashboard app
+|-- requirements.txt                        # Python dependencies
+|-- README.md                               # You are here
 ```
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
+- **Python 3.8+**
+- **pip** (Python package manager)
+
+### 1. Install Dependencies
+
 ```bash
-pip install pandas requests plotly dash dash-bootstrap-components lxml
+pip install -r requirements.txt
 ```
 
-### Running the Pipeline
+<details>
+<summary>Or install individually</summary>
 
-1. **Extract Data**:
-   ```bash
-   cd scripts
-   python extract.py
-   ```
-   Move the generated CSV to the `data/` folder.
+```bash
+pip install pandas requests plotly dash dash-bootstrap-components lxml scikit-learn
+```
 
-2. **Transform Data**:
-   Open `transform.ipynb` in Jupyter and run all cells.
+</details>
 
-3. **Launch Dashboard**:
-   ```bash
-   python load_dashboard.py
-   ```
-   Open http://127.0.0.1:8050 in your browser.
+### 2. Extract Data
 
----
+```bash
+python scripts/extract.py
+```
 
-## 📊 Dashboard Features
+This scrapes the Wikipedia page and saves `largest_us_companies.csv` into the `data/` directory.
 
-- **Interactive Filters**: Filter by industry, top N companies, and revenue growth range
-- **KPI Cards**: Total companies, total revenue, average growth, total employees
-- **Visualizations**:
-  - Top companies by revenue (horizontal bar chart)
-  - Revenue distribution by industry (donut chart)
-  - Revenue vs Growth scatter plot (bubble chart)
-  - Revenue growth comparison
-  - Employees by industry
-  - Companies by headquarters location
-- **Data Table**: Sortable and filterable company data
+### 3. Transform Data
 
----
+Open **`transform.ipynb`** in Jupyter Notebook or JupyterLab and run all cells.
+This produces `largest_us_companies_cleaned.csv` with:
 
-## 🔗 Live Dashboard
+- Revenue growth converted from string percentages to float
+- Data validation and quality checks
+- Missing value analysis
 
-**[View Interactive Dashboard](#)** *(Add your deployed link here)*
+### 4. Launch the Dashboard
+
+```bash
+python load_dashboard.py
+```
+
+Open **[http://127.0.0.1:8050](http://127.0.0.1:8050)** in your browser to explore the dashboard.
 
 ---
 
-## 🛠️ Technologies Used
+## Dashboard Controls
 
-- **Python 3.x**
-- **pandas** - Data manipulation
-- **requests** - Web scraping
-- **Plotly** - Interactive visualizations
-- **Dash** - Web dashboard framework
-- **Dash Bootstrap Components** - UI styling
-
----
-
-## 📈 Key Insights
-
-- The dataset contains the **top 100 largest US companies** by revenue
-- Industries represented include Retail, Technology, Healthcare, and more
-- Revenue growth varies significantly across companies and industries
-- Major headquarters locations include California, Texas, and Washington
+| Control | Description |
+|---------|-------------|
+| **Industry Dropdown** | Multi-select filter -- choose one or more industries (defaults to "All") |
+| **Top N Slider** | Adjust how many top companies to display (5 to 50) |
+| **Revenue Growth Range** | Filter companies by revenue growth percentage (-50% to +100%) |
 
 ---
 
-## 👤 Author
+## Tech Stack
 
-*Your Name*
+| Technology | Purpose |
+|------------|---------|
+| **Python 3** | Core language |
+| **pandas** | Data manipulation and analysis |
+| **requests** | HTTP requests for web scraping |
+| **lxml** | HTML parsing backend |
+| **Plotly** | Interactive chart visualizations |
+| **Dash** | Web application framework |
+| **Dash Bootstrap Components** | Responsive UI layout and dark theme |
+| **scikit-learn** | Data processing utilities |
+| **Jupyter Notebook** | Interactive data transformation |
 
 ---
 
-## 📝 License
+## Key Insights
 
-This project is open source and available under the MIT License.
+- The dataset covers the **top 100 largest US companies** by revenue
+- Industries represented include **Retail, Technology, Healthcare, Petroleum**, and more
+- Revenue growth varies significantly -- from large declines to rapid expansion
+- Major HQ locations cluster around **California, Texas, Arkansas, and Washington**
+
+---
+
+## How the ETL Pipeline Works
+
+```
++---------------+      +-----------------+      +------------------+
+|  EXTRACT      |      |  TRANSFORM      |      |  LOAD            |
+|               | ---> |                 | ---> |                  |
+|  Wikipedia    |      |  Jupyter        |      |  Plotly Dash     |
+|  Web Scrape   |      |  Notebook       |      |  Dashboard       |
+|               |      |                 |      |                  |
+|  extract.py   |      |  transform.     |      |  load_           |
+|               |      |  ipynb          |      |  dashboard.py    |
++---------------+      +-----------------+      +------------------+
+       |                      |                        |
+    Raw CSV             Cleaned CSV           Interactive App
+```
+
+---
+
+## Author
+
+**Karl Almonte**
